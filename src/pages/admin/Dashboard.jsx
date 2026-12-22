@@ -22,7 +22,7 @@ export default function Dashboard() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-white mb-8">Dashboard</h1>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
         <StatCard title="Projeler" value={stats.projects} color="cyan" />
         <StatCard title="İletişim Mesajları" value={stats.contacts} color="blue" />
         <StatCard title="Okunmamış" value={stats.unread} color="green" />
@@ -47,9 +47,9 @@ function StatCard({ title, value, color }) {
     green: 'border-green-500/30 text-green-400',
   };
   return (
-    <div className={`bg-gray-900 border ${colors[color]} rounded-xl p-6`}>
-      <div className="text-sm text-gray-400 mb-1">{title}</div>
-      <div className={`text-3xl font-bold ${colors[color].split(' ')[1]}`}>{value}</div>
+    <div className={`admin-kpi-card min-w-0 bg-gray-900 border ${colors[color]} rounded-xl p-5 sm:p-6`}>
+      <div className="text-sm text-gray-400 mb-1 truncate" title={title}>{title}</div>
+      <div className={`admin-kpi-value font-bold ${colors[color].split(' ')[1]}`} title={String(value)}>{value}</div>
     </div>
   );
 }

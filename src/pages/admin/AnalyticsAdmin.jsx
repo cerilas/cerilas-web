@@ -275,9 +275,9 @@ function AnalyticsTooltip({ active, payload, label }) {
 
 function StatCard({ title, value }) {
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-4">
-      <div className="text-xs uppercase tracking-wider text-gray-500">{title}</div>
-      <div className="mt-2 text-2xl font-bold text-white">{value}</div>
+    <div className="admin-kpi-card min-w-0 rounded-xl border border-gray-800 bg-gray-900 p-4">
+      <div className="truncate text-xs uppercase tracking-wider text-gray-500" title={title}>{title}</div>
+      <div className="admin-kpi-value mt-2 font-bold text-white" title={String(value)}>{value}</div>
     </div>
   );
 }

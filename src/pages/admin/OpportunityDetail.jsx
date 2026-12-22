@@ -344,15 +344,15 @@ export default function OpportunityDetail() {
 
   return (
     <div className="max-w-7xl mx-auto pb-20">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/admin/opportunities')} className="text-gray-400 hover:text-white transition-colors">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 sm:mb-8">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <button onClick={() => navigate('/admin/opportunities')} className="shrink-0 text-gray-400 hover:text-white transition-colors">
             &larr; Geri
           </button>
-          <h1 className="text-3xl font-bold text-white">{isNew ? 'Yeni İhtimal Ekle' : formData.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white min-w-0 break-words">{isNew ? 'Yeni İhtimal Ekle' : formData.name}</h1>
         </div>
         {!isNew && (
-          <button onClick={handleDeleteOpportunity} className="text-red-400 hover:text-red-300 text-sm font-medium">
+          <button onClick={handleDeleteOpportunity} className="self-start sm:self-auto shrink-0 text-red-400 hover:text-red-300 text-sm font-medium">
             Bu İhtimali Sil
           </button>
         )}
@@ -506,10 +506,10 @@ export default function OpportunityDetail() {
                       onClick={() => setIsApplicationPointDropdownOpen(!isApplicationPointDropdownOpen)}
                       className="w-full flex items-center justify-between bg-gray-800/50 border border-gray-700 hover:border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all shadow-inner"
                     >
-                      <span className={`font-medium text-sm ${formData.application_point ? 'text-gray-200' : 'text-gray-500'}`}>
+                      <span className={`font-medium text-sm min-w-0 truncate text-left mr-2 ${formData.application_point ? 'text-gray-200' : 'text-gray-500'}`}>
                         {formData.application_point || 'Seçiniz...'}
                       </span>
-                      <svg className={`w-5 h-5 text-gray-400 transition-transform ${isApplicationPointDropdownOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className={`w-5 h-5 shrink-0 text-gray-400 transition-transform ${isApplicationPointDropdownOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
                     </button>
@@ -692,9 +692,9 @@ export default function OpportunityDetail() {
                                 : todo.is_completed ? 'bg-gray-800/30 border-gray-800' : 'bg-gray-800 border-gray-700'
                               }`}
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
                                 {/* Grip Icon */}
-                                <div {...provided.dragHandleProps} className="text-gray-600 hover:text-cyan-400 cursor-grab active:cursor-grabbing p-1 -ml-1 flex items-center justify-center">
+                                <div {...provided.dragHandleProps} className="shrink-0 text-gray-600 hover:text-cyan-400 cursor-grab active:cursor-grabbing p-1 -ml-1 flex items-center justify-center">
                                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
                                   </svg>
@@ -714,14 +714,14 @@ export default function OpportunityDetail() {
                                     </svg>
                                   )}
                                 </button>
-                                <div>
-                                  <p className={`text-sm ${todo.is_completed ? 'text-gray-500 line-through' : 'text-gray-200'}`}>{todo.text}</p>
+                                <div className="min-w-0 flex-1">
+                                  <p className={`text-sm break-words ${todo.is_completed ? 'text-gray-500 line-through' : 'text-gray-200'}`}>{todo.text}</p>
                                   {todo.deadline && (
                                     <p className="text-[10px] text-gray-500 mt-0.5">Son: {new Date(todo.deadline).toLocaleDateString('tr-TR')}</p>
                                   )}
                                 </div>
                               </div>
-                              <button onClick={() => handleDeleteTodo(todo.id)} className="text-gray-500 hover:text-red-400 p-1 transition-colors">
+                              <button onClick={() => handleDeleteTodo(todo.id)} className="shrink-0 ml-2 text-gray-500 hover:text-red-400 p-1 transition-colors">
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                               </button>
                             </div>
@@ -758,17 +758,21 @@ export default function OpportunityDetail() {
               </div>
 
               <div className="space-y-4">
-                <div className="p-4 bg-gray-800/50 rounded-lg border border-gray-800">
+                <div className="admin-kpi-card min-w-0 p-4 bg-gray-800/50 rounded-lg border border-gray-800">
                   <p className="text-xs text-gray-400 mb-1">Toplam Olası Kazanç</p>
-                  <p className="text-xl font-bold text-white">{formatMoney(expectedIncomeInDisplayCurr, displayCurrency)}</p>
+                  <p className="admin-kpi-value-wrap font-bold text-white" title={formatMoney(expectedIncomeInDisplayCurr, displayCurrency)}>
+                    {formatMoney(expectedIncomeInDisplayCurr, displayCurrency)}
+                  </p>
                 </div>
-                <div className="p-4 bg-green-500/10 rounded-lg border border-green-500/20">
+                <div className="admin-kpi-card min-w-0 p-4 bg-green-500/10 rounded-lg border border-green-500/20">
                   <p className="text-xs text-green-400/80 mb-1">Alınan Toplam Ödeme</p>
-                  <p className="text-xl font-bold text-green-400">{formatMoney(totalPaymentsInDisplayCurr, displayCurrency)}</p>
+                  <p className="admin-kpi-value-wrap font-bold text-green-400" title={formatMoney(totalPaymentsInDisplayCurr, displayCurrency)}>
+                    {formatMoney(totalPaymentsInDisplayCurr, displayCurrency)}
+                  </p>
                 </div>
-                <div className={`p-4 rounded-lg border ${remainingIncome > 0 ? 'bg-cyan-500/10 border-cyan-500/20' : 'bg-gray-800/50 border-gray-800'}`}>
+                <div className={`admin-kpi-card min-w-0 p-4 rounded-lg border ${remainingIncome > 0 ? 'bg-cyan-500/10 border-cyan-500/20' : 'bg-gray-800/50 border-gray-800'}`}>
                   <p className={`text-xs mb-1 ${remainingIncome > 0 ? 'text-cyan-400/80' : 'text-gray-400'}`}>Kalan Ödeme</p>
-                  <p className={`text-xl font-bold ${remainingIncome > 0 ? 'text-cyan-400' : 'text-white'}`}>
+                  <p className={`admin-kpi-value-wrap font-bold ${remainingIncome > 0 ? 'text-cyan-400' : 'text-white'}`} title={formatMoney(Math.max(0, remainingIncome), displayCurrency)}>
                     {formatMoney(Math.max(0, remainingIncome), displayCurrency)}
                   </p>
                 </div>

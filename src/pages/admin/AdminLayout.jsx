@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../../lib/api';
 import logoDarkMode from '../../assets/cerilas-logo-darkmode.png';
@@ -191,6 +191,8 @@ export default function AdminLayout() {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [collapsedTooltip, setCollapsedTooltip] = useState(null);
+  const mainScrollRef = useRef(null);
   const { theme, setTheme, resolvedTheme } = useAdminTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -210,27 +212,45 @@ export default function AdminLayout() {
       .finally(() => setLoading(false));
   }, [navigate]);
 
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [location.pathname, location.search]);
+
   const handleLogout = () => {
     localStorage.removeItem('admin_token');
     navigate('/admin');
   };
 
+  const showCollapsedTooltip = (event, label) => {
+    if (sidebarOpen || mobileSidebarOpen) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCollapsedTooltip({
+      label,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 10,
+    });
+  };
+
   if (loading) {
     return (
-      <div className={`admin-theme-${resolvedTheme} min-h-screen bg-gray-950 flex items-center justify-center`}>
+      <div className={`admin-theme-${resolvedTheme} h-screen h-dvh bg-gray-950 flex items-center justify-center`}>
         <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className={`admin-theme-${resolvedTheme} min-h-screen bg-gray-950 flex flex-col md:flex-row overflow-hidden`}>
+    <div className={`admin-theme-${resolvedTheme} h-screen h-dvh max-h-dvh bg-gray-950 flex flex-col md:flex-row overflow-hidden`}>
       {/* Mobile Top Header */}
-      <div className="admin-brand-panel md:hidden flex items-center justify-between p-4 bg-gray-900 border-b border-gray-800">
+      <div className="admin-brand-panel md:hidden shrink-0 z-30 flex items-center justify-between px-4 py-3 bg-gray-900 border-b border-gray-800">
         <AdminLogo resolvedTheme={resolvedTheme} />
         <button 
+          type="button"
+          aria-label="Menüyü aç"
           onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-          className="p-2 text-gray-400 hover:text-white"
+          className="p-2 text-gray-400 hover:text-white rounded-lg"
         >
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -246,13 +266,13 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar - Locked to viewport height; never scrolls away with main content */}
       <aside className={`
-        fixed inset-y-0 left-0 z-50 transform ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
-        md:relative md:translate-x-0 transition-all duration-200
-        ${sidebarOpen ? 'md:w-64' : 'md:w-20'} bg-gray-900 border-r border-gray-800 flex flex-col w-64 md:flex
+        fixed inset-y-0 left-0 z-50 h-screen h-dvh max-h-dvh shrink-0 transform ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+        md:static md:h-full md:max-h-full md:translate-x-0 transition-all duration-200
+        ${sidebarOpen ? 'md:w-64' : 'md:w-20'} bg-gray-900 border-r border-gray-800 flex flex-col w-64
       `}>
-        <div className={`admin-brand-panel hidden md:flex border-b border-gray-800 bg-gray-900 ${
+        <div className={`admin-brand-panel shrink-0 hidden md:flex border-b border-gray-800 bg-gray-900 ${
           sidebarOpen ? 'p-4 flex-col items-stretch' : 'px-3 py-4 flex-col items-center gap-3'
         }`}>
           <div className={`flex items-center ${sidebarOpen ? 'justify-between' : 'justify-center'}`}>
@@ -265,8 +285,10 @@ export default function AdminLayout() {
             )}
             {sidebarOpen && (
               <button
+                type="button"
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 className="text-gray-400 hover:text-white p-1 ml-2 transition-transform duration-200"
+                title="Menüyü daralt"
               >
                 <svg className={`w-5 h-5 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
@@ -280,6 +302,7 @@ export default function AdminLayout() {
             <div className="flex flex-col items-center gap-2">
               <ThemeSwitcher theme={theme} setTheme={setTheme} compact />
               <button
+                type="button"
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-white/5 hover:text-white"
                 title="Menüyü genişlet"
@@ -293,10 +316,10 @@ export default function AdminLayout() {
         </div>
 
         {/* Mobile Sidebar Brand */}
-        <div className="admin-brand-panel md:hidden p-4 border-b border-gray-800 bg-gray-900">
+        <div className="admin-brand-panel shrink-0 md:hidden p-4 border-b border-gray-800 bg-gray-900">
           <div className="flex items-center justify-between">
             <AdminLogo resolvedTheme={resolvedTheme} />
-            <button onClick={() => setMobileSidebarOpen(false)} className="text-gray-400">
+            <button type="button" aria-label="Menüyü kapat" onClick={() => setMobileSidebarOpen(false)} className="text-gray-400 p-1">
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -305,49 +328,65 @@ export default function AdminLayout() {
           <ThemeSwitcher theme={theme} setTheme={setTheme} />
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav
+          onScroll={() => collapsedTooltip && setCollapsedTooltip(null)}
+          className="admin-sidebar-nav flex-1 min-h-0 p-3 space-y-1 overflow-y-auto overflow-x-hidden"
+        >
           {navItems.map((item, idx) => {
             if (item.type === 'divider') {
               return (
-                <div key={`divider-${idx}`} className={`mt-6 mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2 ${sidebarOpen ? '' : 'justify-center'}`}>
-                  {sidebarOpen ? item.label : <div className="h-px bg-gray-800 w-full" />}
+                <div key={`divider-${idx}`} className={`mt-5 mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-gray-500 flex items-center gap-2 ${sidebarOpen || mobileSidebarOpen ? '' : 'justify-center'}`}>
+                  {sidebarOpen || mobileSidebarOpen ? item.label : <div className="h-px bg-gray-800 w-full" />}
                 </div>
               );
             }
+            const isExpanded = sidebarOpen || mobileSidebarOpen;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                onClick={() => setMobileSidebarOpen(false)}
-                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all group ${
+                title={!isExpanded ? item.label : undefined}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  setCollapsedTooltip(null);
+                }}
+                onMouseEnter={(e) => showCollapsedTooltip(e, item.label)}
+                onMouseLeave={() => setCollapsedTooltip(null)}
+                onFocus={(e) => showCollapsedTooltip(e, item.label)}
+                onBlur={() => setCollapsedTooltip(null)}
+                className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all group ${
                   location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
                     ? 'bg-cyan-500/10 text-cyan-400'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <div className={`shrink-0 transition-transform ${sidebarOpen ? '' : 'mx-auto'}`}>
+                <div className={`shrink-0 transition-transform ${isExpanded ? '' : 'mx-auto'}`}>
                   {item.icon}
                 </div>
-                {(sidebarOpen || mobileSidebarOpen) && (
+                {isExpanded && (
                   <span className="truncate font-medium">{item.label}</span>
-                )}
-                {!sidebarOpen && !mobileSidebarOpen && (
-                   <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-[100]">
-                      {item.label}
-                   </div>
                 )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-800">
-          {(sidebarOpen || mobileSidebarOpen) && (
-            <div className="text-[10px] uppercase tracking-wider text-gray-600 mb-2 truncate px-2 font-bold">{user?.email}</div>
+        {/* Pinned Bottom User & Logout Bar - Always visible without scrolling */}
+        <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-800 bg-gray-900">
+          {(sidebarOpen || mobileSidebarOpen) && user?.email && (
+            <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-1.5 truncate px-2 font-bold" title={user.email}>
+              {user.email}
+            </div>
           )}
           <button
+            type="button"
             onClick={handleLogout}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-400 hover:text-red-400 hover:bg-red-400/5 transition-all mb-4`}
+            title={!sidebarOpen && !mobileSidebarOpen ? 'Çıkış Yap' : undefined}
+            onMouseEnter={(e) => showCollapsedTooltip(e, 'Çıkış Yap')}
+            onMouseLeave={() => setCollapsedTooltip(null)}
+            className={`w-full flex items-center gap-3 py-2.5 rounded-xl text-sm text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all ${
+              sidebarOpen || mobileSidebarOpen ? 'px-3' : 'justify-center px-0'
+            }`}
           >
             <div className="shrink-0"><Icons.Logout /></div>
             {(sidebarOpen || mobileSidebarOpen) && <span className="font-medium">Çıkış Yap</span>}
@@ -355,9 +394,19 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {/* Main */}
-      <main className="flex-1 overflow-auto relative">
-        <div className="p-4 md:p-8 max-w-7xl mx-auto min-h-full">
+      {/* Collapsed Sidebar Floating Tooltip (outside overflow-y-auto nav so never clipped) */}
+      {collapsedTooltip && !sidebarOpen && !mobileSidebarOpen && (
+        <div
+          style={{ top: `${collapsedTooltip.top}px`, left: `${collapsedTooltip.left}px` }}
+          className="hidden md:block fixed -translate-y-1/2 px-2.5 py-1.5 bg-gray-800 border border-gray-700 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap z-[120] pointer-events-none"
+        >
+          {collapsedTooltip.label}
+        </div>
+      )}
+
+      {/* Main Content Area - Scrolls independently */}
+      <main ref={mainScrollRef} className="admin-main-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto min-h-full">
           <Outlet />
         </div>
       </main>

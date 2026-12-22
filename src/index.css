@@ -1413,3 +1413,51 @@ body[data-admin-theme="light"] {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
+
+/* Admin shell scroll containment & container-aware fluid KPI typography */
+.admin-sidebar-nav {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.admin-main-scroll {
+  overscroll-behavior: contain;
+}
+
+.admin-kpi-card {
+  container-type: inline-size;
+  container-name: kpi-card;
+  min-inline-size: 0;
+}
+
+.admin-kpi-value {
+  display: block;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font-size: clamp(1.1rem, 2.2vw, 1.85rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-kpi-value-wrap {
+  display: block;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@supports (font-size: 1cqi) {
+  .admin-kpi-value {
+    font-size: clamp(1.05rem, 9.5cqi, 1.85rem);
+  }
+
+  .admin-kpi-value-wrap {
+    font-size: clamp(1.05rem, 8.5cqi, 1.5rem);
+  }
+}

@@ -209,7 +209,7 @@ export default function ExpensesAdmin() {
 
 function Summary({ title, value, subtitle, color, icon, extra = '' }) {
   const styles = { cyan: 'bg-cyan-500/10 text-cyan-400', purple: 'bg-purple-500/10 text-purple-400', emerald: 'bg-green-500/10 text-green-400' };
-  return <div className={`${extra} rounded-2xl border border-gray-800 bg-gray-900 p-5`}><div className="flex items-start justify-between"><div><p className="text-xs font-medium text-gray-400">{title}</p><p className="mt-2 text-2xl font-bold tracking-tight text-white">{value}</p><p className="mt-1 text-xs text-gray-500">{subtitle}</p></div><div className={`rounded-xl p-2.5 ${styles[color]}`}><Icon name={icon} /></div></div></div>;
+  return <div className={`${extra} admin-kpi-card min-w-0 rounded-2xl border border-gray-800 bg-gray-900 p-5`}><div className="flex items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-gray-400" title={title}>{title}</p><p className="admin-kpi-value mt-2 font-bold tracking-tight text-white" title={String(value)}>{value}</p><p className="mt-1 truncate text-xs text-gray-500" title={subtitle}>{subtitle}</p></div><div className={`shrink-0 rounded-xl p-2.5 ${styles[color]}`}><Icon name={icon} /></div></div></div>;
 }
 
 function ExpenseChart({ data, total, mode, selected, onModeChange, onSelect }) {

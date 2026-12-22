@@ -20,12 +20,12 @@ const MultiSelectFilter = ({ options, value, onChange, placeholder }) => {
   };
 
   return (
-    <div className="relative w-full sm:w-auto sm:min-w-[140px]">
+    <div className="relative w-full xl:w-auto xl:min-w-[155px]">
       <div 
         className="w-full h-full min-h-[38px] bg-gray-800/80 border border-gray-700 hover:border-cyan-500/50 rounded-lg px-3 py-1.5 text-white text-sm cursor-pointer flex justify-between items-center transition-colors shadow-inner"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <div className="flex flex-wrap gap-1 items-center overflow-hidden flex-1">
+        <div className="flex flex-wrap gap-1 items-center overflow-hidden flex-1 min-w-0">
           {value.length === 0 ? (
             <span className="text-gray-400 select-none truncate">{placeholder}</span>
           ) : (
@@ -43,7 +43,7 @@ const MultiSelectFilter = ({ options, value, onChange, placeholder }) => {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute top-full left-0 mt-1.5 w-full sm:w-max sm:min-w-[200px] bg-gray-800 border border-gray-700 rounded-xl shadow-2xl z-50 py-2 overflow-hidden">
+          <div className="absolute top-full left-0 mt-1.5 w-full sm:w-max sm:min-w-[200px] max-w-[calc(100vw-2rem)] bg-gray-800 border border-gray-700 rounded-xl shadow-2xl z-50 py-2 overflow-hidden">
             <div className="max-h-60 overflow-y-auto custom-scrollbar">
               {options.map(opt => (
                 <div 
@@ -70,9 +70,9 @@ const SingleSelectFilter = ({ options, value, onChange, placeholder, icon, onIco
   const selectedOption = options.find(o => o.value === value);
 
   return (
-    <div className="relative w-full sm:w-auto sm:min-w-[160px] flex gap-2">
+    <div className="relative w-full xl:w-auto xl:min-w-[175px] flex gap-2">
       <div 
-        className="flex-1 h-full min-h-[38px] bg-gray-800/80 border border-gray-700 hover:border-cyan-500/50 rounded-lg px-3 py-1.5 text-white text-sm cursor-pointer flex justify-between items-center transition-colors shadow-inner"
+        className="flex-1 min-w-0 h-full min-h-[38px] bg-gray-800/80 border border-gray-700 hover:border-cyan-500/50 rounded-lg px-3 py-1.5 text-white text-sm cursor-pointer flex justify-between items-center transition-colors shadow-inner"
         onClick={() => setIsOpen(!isOpen)}
       >
         <span className="text-gray-200 select-none truncate">
@@ -94,7 +94,7 @@ const SingleSelectFilter = ({ options, value, onChange, placeholder, icon, onIco
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute top-full right-0 mt-1.5 w-full sm:w-max sm:min-w-[200px] bg-gray-800 border border-gray-700 rounded-xl shadow-2xl z-50 py-2 overflow-hidden">
+          <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-1.5 w-full sm:w-max sm:min-w-[200px] max-w-[calc(100vw-2rem)] bg-gray-800 border border-gray-700 rounded-xl shadow-2xl z-50 py-2 overflow-hidden">
             <div className="max-h-60 overflow-y-auto custom-scrollbar">
               {options.map(opt => (
                 <div 
@@ -275,15 +275,28 @@ export default function OpportunitiesList() {
   const formatMoneyCompact = (amount, currency) => {
     const value = Number(amount) || 0;
     const abs = Math.abs(value);
-    const compactCurrency = new Intl.NumberFormat('tr-TR', {
+    const makeFormatter = (maxFrac) => new Intl.NumberFormat('tr-TR', {
       style: 'currency',
       currency: currency || 'TRY',
       minimumFractionDigits: 0,
-      maximumFractionDigits: abs >= 10_000_000 ? 1 : 2,
+      maximumFractionDigits: maxFrac,
     });
 
-    if (abs >= 1_000_000_000) return `${compactCurrency.format(value / 1_000_000_000)} Mr`;
-    if (abs >= 1_000_000) return `${compactCurrency.format(value / 1_000_000)} Mn`;
+    if (abs >= 1_000_000_000_000) {
+      const scaled = abs / 1_000_000_000_000;
+      return `${makeFormatter(scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2).format(value / 1_000_000_000_000)} Tr`;
+    }
+    if (abs >= 1_000_000_000) {
+      const scaled = abs / 1_000_000_000;
+      return `${makeFormatter(scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2).format(value / 1_000_000_000)} Mr`;
+    }
+    if (abs >= 1_000_000) {
+      const scaled = abs / 1_000_000;
+      return `${makeFormatter(scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2).format(value / 1_000_000)} Mn`;
+    }
+    if (abs >= 100_000) {
+      return makeFormatter(0).format(value);
+    }
     return formatMoney(value, currency);
   };
 
@@ -493,17 +506,17 @@ export default function OpportunitiesList() {
 
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 pt-6">
+    <div className="w-full min-w-0 pb-16">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-white mb-2">İhtimal Listesi</h1>
-          <p className="text-gray-400">Proje başvurularını, ihtimalleri ve süreçleri buradan takip edin.</p>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1.5">İhtimal Listesi</h1>
+          <p className="text-sm sm:text-base text-gray-400">Proje başvurularını, ihtimalleri ve süreçleri buradan takip edin.</p>
         </div>
         <button
           onClick={() => navigate('/admin/opportunities/new')}
-          className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+          className="w-full sm:w-auto justify-center shrink-0 whitespace-nowrap px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-xl transition-colors flex items-center gap-2"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           Yeni İhtimal Ekle
@@ -513,144 +526,140 @@ export default function OpportunitiesList() {
       {/* DASHBOARD SECTION */}
       {opportunities.length > 0 && (
         <div className="mb-10 flex flex-col gap-6">
-          {/* Top Stats Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg relative overflow-visible">
+          {/* Top Stats Row - Balanced 3x2 grid on desktop, 2x3 on tablet, 1x6 on mobile with @container fluid number scaling */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="admin-kpi-card min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg relative overflow-visible">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <svg className="w-14 h-14 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
               </div>
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Toplam Tahsilat</span>
-                <div className="relative group flex items-center">
+              <div className="flex items-center gap-1.5 z-10 min-w-0">
+                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Toplam Tahsilat</span>
+                <div className="relative group flex items-center shrink-0">
                   <svg className="w-4 h-4 text-gray-600 hover:text-cyan-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
+                  <div className="absolute z-50 bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
                     Arşivlenmiş veya pasif olanlar dahil, bugüne kadar sisteme girilmiş tüm projelerden alınan ödemelerin ödeme tarihindeki kayıtlı TCMB kuru ile {getDashboardStats.baseCurr} karşılığının toplamıdır.
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </div>
               </div>
-              <span className="text-xl sm:text-2xl 2xl:text-3xl font-black leading-tight whitespace-nowrap text-white mt-1 z-10" title={formatMoney(getDashboardStats.totalReceivedInTry, getDashboardStats.baseCurr)}>
+              <span className="admin-kpi-value font-black text-white mt-1.5 z-10" title={formatMoney(getDashboardStats.totalReceivedInTry, getDashboardStats.baseCurr)}>
                 {formatMoneyCompact(getDashboardStats.totalReceivedInTry, getDashboardStats.baseCurr)}
               </span>
             </div>
             
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg relative overflow-visible">
+            <div className="admin-kpi-card min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg relative overflow-visible">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
+                <svg className="w-14 h-14 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
               </div>
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Kesinleşen Kalan</span>
-                <div className="relative group flex items-center">
+              <div className="flex items-center gap-1.5 z-10 min-w-0">
+                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Kesinleşen Kalan</span>
+                <div className="relative group flex items-center shrink-0">
                   <svg className="w-4 h-4 text-gray-600 hover:text-green-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
+                  <div className="absolute z-50 bottom-full right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
                     İhtimal derecesi 10 (Kesin) olan projelerin toplam bütçesinden (KDV Hariç), bugüne kadar alınan tahsilatların çıkarılmasıyla elde edilen bekleyen aktif bakiye.
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </div>
               </div>
-              <span className="text-xl sm:text-2xl 2xl:text-3xl font-black leading-tight whitespace-nowrap text-green-400 mt-1 z-10" title={formatMoney(getDashboardStats.totalCertainRemaining, getDashboardStats.baseCurr)}>
+              <span className="admin-kpi-value font-black text-green-400 mt-1.5 z-10" title={formatMoney(getDashboardStats.totalCertainRemaining, getDashboardStats.baseCurr)}>
                 {formatMoneyCompact(getDashboardStats.totalCertainRemaining, getDashboardStats.baseCurr)}
               </span>
-              <span className="text-xs text-gray-500 mt-1 z-10 truncate" title={`Toplam Bütçe: ${formatMoney(getDashboardStats.totalCertainBudget, getDashboardStats.baseCurr)}`}>
+              <span className="text-xs text-gray-500 mt-1 z-10 truncate tabular-nums" title={`Toplam Bütçe: ${formatMoney(getDashboardStats.totalCertainBudget, getDashboardStats.baseCurr)}`}>
                 Toplam Bütçe: {formatMoneyCompact(getDashboardStats.totalCertainBudget, getDashboardStats.baseCurr)}
               </span>
             </div>
 
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg relative overflow-visible">
+            <div className="admin-kpi-card min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg relative overflow-visible">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                <svg className="w-14 h-14 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
               </div>
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Yüksek İhtimal (7-9)</span>
-                <div className="relative group flex items-center">
+              <div className="flex items-center gap-1.5 z-10 min-w-0">
+                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Yüksek İhtimal (7-9)</span>
+                <div className="relative group flex items-center shrink-0">
                   <svg className="w-4 h-4 text-gray-600 hover:text-cyan-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
+                  <div className="absolute z-50 bottom-full right-0 lg:right-0 sm:left-1/2 lg:left-auto sm:-translate-x-1/2 lg:translate-x-0 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
                     İhtimal derecesi 7, 8 veya 9 olarak seçilen, yüksek potansiyelli projelerin henüz kesinleşmese de güncel kur ile hesaplanan brüt bütçe beklentisidir.
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </div>
               </div>
-              <span className="text-xl sm:text-2xl 2xl:text-3xl font-black leading-tight whitespace-nowrap text-cyan-400 mt-1 z-10" title={formatMoney(getDashboardStats.totalHighProbBudget, getDashboardStats.baseCurr)}>
+              <span className="admin-kpi-value font-black text-cyan-400 mt-1.5 z-10" title={formatMoney(getDashboardStats.totalHighProbBudget, getDashboardStats.baseCurr)}>
                 {formatMoneyCompact(getDashboardStats.totalHighProbBudget, getDashboardStats.baseCurr)}
               </span>
             </div>
 
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg relative overflow-visible">
+            <div className="admin-kpi-card min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg relative overflow-visible">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 19V5m0 14h16M8 16l4-4 3 3 5-7" /></svg>
+                <svg className="w-14 h-14 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 19V5m0 14h16M8 16l4-4 3 3 5-7" /></svg>
               </div>
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Orta İhtimal (5-6)</span>
-                <div className="relative group flex items-center">
+              <div className="flex items-center gap-1.5 z-10 min-w-0">
+                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Orta İhtimal (5-6)</span>
+                <div className="relative group flex items-center shrink-0">
                   <svg className="w-4 h-4 text-gray-600 hover:text-yellow-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
+                  <div className="absolute z-50 bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
                     İhtimal derecesi 5 veya 6 olarak seçilen, orta potansiyelli projelerin henüz kesinleşmese de güncel kur ile hesaplanan brüt bütçe beklentisidir.
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </div>
               </div>
-              <span className="text-xl sm:text-2xl 2xl:text-3xl font-black leading-tight whitespace-nowrap text-yellow-400 mt-1 z-10" title={formatMoney(getDashboardStats.totalMediumProbBudget, getDashboardStats.baseCurr)}>
+              <span className="admin-kpi-value font-black text-yellow-400 mt-1.5 z-10" title={formatMoney(getDashboardStats.totalMediumProbBudget, getDashboardStats.baseCurr)}>
                 {formatMoneyCompact(getDashboardStats.totalMediumProbBudget, getDashboardStats.baseCurr)}
               </span>
             </div>
 
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg relative overflow-visible">
+            <div className="admin-kpi-card min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg relative overflow-visible">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8-8-8-4 4-6-6" /></svg>
+                <svg className="w-14 h-14 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8-8-8-4 4-6-6" /></svg>
               </div>
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Düşük İhtimal (1-4)</span>
-                <div className="relative group flex items-center">
+              <div className="flex items-center gap-1.5 z-10 min-w-0">
+                <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Düşük İhtimal (1-4)</span>
+                <div className="relative group flex items-center shrink-0">
                   <svg className="w-4 h-4 text-gray-600 hover:text-orange-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
+                  <div className="absolute z-50 bottom-full right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 mb-2 w-56 p-2.5 bg-gray-800 border border-gray-700 text-xs text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-center">
                     İhtimal derecesi 1, 2, 3 veya 4 olarak seçilen, düşük olasılıklı projelerin güncel kur ile hesaplanan brüt bütçe beklentisidir.
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </div>
               </div>
-              <span className="text-xl sm:text-2xl 2xl:text-3xl font-black leading-tight whitespace-nowrap text-orange-400 mt-1 z-10" title={formatMoney(getDashboardStats.totalLowProbBudget, getDashboardStats.baseCurr)}>
+              <span className="admin-kpi-value font-black text-orange-400 mt-1.5 z-10" title={formatMoney(getDashboardStats.totalLowProbBudget, getDashboardStats.baseCurr)}>
                 {formatMoneyCompact(getDashboardStats.totalLowProbBudget, getDashboardStats.baseCurr)}
               </span>
             </div>
 
-            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-col shadow-lg overflow-visible relative">
+            <div className="admin-kpi-card min-w-0 sm:col-span-2 lg:col-span-1 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-center shadow-lg overflow-visible relative">
               <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                <svg className="w-16 h-16 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5h6m-7 4h8m-9 4h6m-7 4h8M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                <svg className="w-14 h-14 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5h6m-7 4h8m-9 4h6m-7 4h8M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
               </div>
-              <div className="flex flex-col gap-4 h-full">
+              <div className="grid grid-cols-2 gap-3 h-full items-start z-10">
                 <div 
                   className="min-w-0 cursor-pointer group/task hover:bg-gray-800/40 p-2 rounded-xl transition-colors -m-2"
                   onClick={() => setShowActiveTasksModal(true)}
                 >
-                  <div className="flex items-center gap-1.5 z-10">
-                    <span className="text-xs text-gray-500 group-hover/task:text-gray-300 font-bold uppercase tracking-wider block transition-colors">Aktif Görevler</span>
-                    <div className="relative group flex items-center">
+                  <div className="flex items-center gap-1 z-10 min-w-0">
+                    <span className="text-xs text-gray-500 group-hover/task:text-gray-300 font-bold uppercase tracking-wider truncate transition-colors">Aktif Görev</span>
+                    <div className="relative group flex items-center shrink-0">
                       <svg className="w-3.5 h-3.5 text-gray-600 hover:text-white cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                      <div className="absolute z-50 bottom-full left-0 mb-2 w-48 p-2 bg-gray-800 border border-gray-700 text-[11px] text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-left">
+                      <div className="absolute z-50 bottom-full left-0 mb-2 w-48 p-2 bg-gray-800 border border-gray-700 text-[11px] text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-left">
                         Aşağıdaki tabloda listelenen, durumu Pasif/Arşiv OLMAYAN projelerin içindeki henüz "Tamamlandı" olarak işaretlenmemiş olan aktif yapılacaklar sayısı.
                       </div>
                     </div>
                   </div>
-                  <span className="text-xl sm:text-2xl font-black leading-tight text-white">{getDashboardStats.totalActiveTodos}</span>
+                  <span className="block text-2xl font-black leading-tight tabular-nums text-white mt-1.5">{getDashboardStats.totalActiveTodos}</span>
+                  <span className="block text-[10px] text-cyan-400/80 mt-0.5 truncate">Detay için tıkla</span>
                 </div>
-                <div className="min-w-0 border-t border-gray-800 pt-4">
-                  <div className="flex items-center gap-1.5 z-10">
-                    <div className="relative group flex items-center">
+                <div className="min-w-0 border-l border-gray-800 pl-3">
+                  <div className="flex items-center gap-1 z-10 min-w-0">
+                    <span className="text-xs text-gray-500 font-bold uppercase tracking-wider truncate">Kapasite</span>
+                    <div className="relative group flex items-center shrink-0">
                       <svg className="w-3.5 h-3.5 text-gray-600 hover:text-white cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                      <div className="absolute z-50 bottom-full left-0 mb-2 w-48 p-2 bg-gray-800 border border-gray-700 text-[11px] text-gray-300 rounded shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-left">
+                      <div className="absolute z-50 bottom-full right-0 mb-2 w-48 p-2 bg-gray-800 border border-gray-700 text-[11px] text-gray-300 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none text-left">
                         Durumu "Aktif" olan ve tarih aralığı "bugün"ü kapsayan projelerin toplam odak (efor) puanıdır. Ekibin anlık olarak ne kadar dolu olduğunu gösterir. Toplam kapasite 10 olarak kabul edilir.
                       </div>
                     </div>
-                    <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Anlık Kapasite</span>
                   </div>
-                  <div className="flex flex-col mt-1">
-                    <span className={`text-xl sm:text-2xl font-black leading-tight ${getDashboardStats.currentActiveFocusSum > 10 ? 'text-red-400' : 'text-white'}`}>
+                  <div className="flex flex-col mt-1.5 min-w-0">
+                    <span className={`text-2xl font-black leading-tight tabular-nums truncate ${getDashboardStats.currentActiveFocusSum > 10 ? 'text-red-400' : 'text-white'}`}>
                       {getDashboardStats.currentActiveFocusSum} <span className="text-sm text-gray-500">/ 10</span>
                     </span>
-                    <span className="text-[10px] text-gray-500 mt-0.5">
+                    <span className="text-[10px] text-gray-500 mt-0.5 truncate" title={getDashboardStats.currentActiveFocusSum > 10 ? `Kapasite ${getDashboardStats.currentActiveFocusSum - 10} puan aşıldı!` : `${10 - getDashboardStats.currentActiveFocusSum} boş odak noktası`}>
                       {getDashboardStats.currentActiveFocusSum > 10 
-                        ? `Kapasite ${getDashboardStats.currentActiveFocusSum - 10} puan aşıldı!` 
-                        : `${10 - getDashboardStats.currentActiveFocusSum} boş odak noktası`}
+                        ? `+${getDashboardStats.currentActiveFocusSum - 10} puan aşıldı!` 
+                        : `${10 - getDashboardStats.currentActiveFocusSum} boş odak`}
                     </span>
                   </div>
                 </div>
@@ -659,16 +668,16 @@ export default function OpportunitiesList() {
           </div>
 
           {/* All-Time Budget Note */}
-          <div className="flex justify-end mb-4">
-            <div className="text-[10px] text-gray-500/70 italic bg-gray-800/30 px-3 py-1.5 rounded-lg border border-gray-800/50">
-              Sisteme girilmiş tüm projelerin (arşiv ve pasifler dahil) brüt bütçe hacmi: <span className="font-semibold text-gray-400/80">{formatMoney(getDashboardStats.totalAllTimeGrossBudget, getDashboardStats.baseCurr)}</span>
+          <div className="flex justify-end mb-2">
+            <div className="max-w-full break-words text-[11px] text-gray-500/80 italic bg-gray-800/30 px-3 py-1.5 rounded-lg border border-gray-800/50">
+              Sisteme girilmiş tüm projelerin (arşiv ve pasifler dahil) brüt bütçe hacmi: <span className="font-semibold tabular-nums text-gray-400">{formatMoney(getDashboardStats.totalAllTimeGrossBudget, getDashboardStats.baseCurr)}</span>
             </div>
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Probability Distribution */}
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-lg">
+            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-lg">
               <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-6">İhtimal (Olasılık) Dağılımı</h3>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -692,7 +701,7 @@ export default function OpportunitiesList() {
             </div>
 
             {/* Timeline */}
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-lg">
+            <div className="min-w-0 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-lg">
               <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-6">Aylık Tahsilat Hacmi</h3>
               <div className="h-64">
                 {getDashboardStats.timelineData.length > 0 ? (
@@ -755,29 +764,35 @@ export default function OpportunitiesList() {
 
               {/* Averages */}
               {getDashboardStats.timelineData.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-4 justify-between border-t border-gray-800 pt-4">
-                  <div className="flex flex-col">
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-gray-800 pt-4">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Son 3 Ay Ort.</span>
-                    <span className="text-sm font-bold text-gray-200">{formatMoney(getDashboardStats.averages.avg3, getDashboardStats.baseCurr)}</span>
+                    <span className="text-sm font-bold text-gray-200 tabular-nums truncate" title={formatMoney(getDashboardStats.averages.avg3, getDashboardStats.baseCurr)}>
+                      {formatMoneyCompact(getDashboardStats.averages.avg3, getDashboardStats.baseCurr)}
+                    </span>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Son 6 Ay Ort.</span>
-                    <span className="text-sm font-bold text-cyan-400/80">{formatMoney(getDashboardStats.averages.avg6, getDashboardStats.baseCurr)}</span>
+                    <span className="text-sm font-bold text-cyan-400/80 tabular-nums truncate" title={formatMoney(getDashboardStats.averages.avg6, getDashboardStats.baseCurr)}>
+                      {formatMoneyCompact(getDashboardStats.averages.avg6, getDashboardStats.baseCurr)}
+                    </span>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Son 12 Ay Ort.</span>
-                    <span className="text-sm font-bold text-cyan-500">{formatMoney(getDashboardStats.averages.avg12, getDashboardStats.baseCurr)}</span>
+                    <span className="text-sm font-bold text-cyan-500 tabular-nums truncate" title={formatMoney(getDashboardStats.averages.avg12, getDashboardStats.baseCurr)}>
+                      {formatMoneyCompact(getDashboardStats.averages.avg12, getDashboardStats.baseCurr)}
+                    </span>
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Gantt Timeline Row */}
-          <div className={ganttFullscreen ? 'fixed inset-0 z-[100] bg-gray-950 p-4 sm:p-10 flex flex-col overflow-x-auto overflow-y-hidden' : 'mt-6 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-lg overflow-x-auto relative block custom-scrollbar'}>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sticky left-0 z-[60]">
+          {/* Gantt Timeline Row - Header separated from overflow-x-auto canvas so filters/dropdowns never clip */}
+          <div className={ganttFullscreen ? 'fixed inset-0 z-[100] bg-gray-950 p-4 sm:p-8 flex flex-col overflow-hidden' : 'mt-2 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-lg relative min-w-0'}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 relative z-30">
               <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Proje Zaman Çizelgesi (Gantt)</h3>
-              <div className="flex items-center gap-3 relative">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 relative">
                 
                 {/* Gantt Filter Dropdown */}
                 <div className="relative">
@@ -791,30 +806,33 @@ export default function OpportunitiesList() {
                   </button>
                   
                   {showGanttFilter && (
-                    <div className="absolute top-full right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 p-2 overflow-hidden flex flex-col gap-1">
-                      <div className="text-[10px] text-gray-500 font-bold uppercase px-2 py-1 mb-1 border-b border-gray-700">İhtimal Grupları</div>
-                      {ganttProbGroups.map(group => (
-                        <label key={group.id} className="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-700/50 rounded cursor-pointer text-sm text-gray-300">
-                          <input 
-                            type="checkbox" 
-                            className="w-3.5 h-3.5 bg-gray-900 border-gray-600 rounded text-cyan-500 focus:ring-cyan-500/20"
-                            checked={ganttProbFilter.includes(group.id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setGanttProbFilter([...ganttProbFilter, group.id]);
-                              } else {
-                                setGanttProbFilter(ganttProbFilter.filter(id => id !== group.id));
-                              }
-                            }}
-                          />
-                          {group.label}
-                        </label>
-                      ))}
-                      <div className="flex justify-between items-center mt-2 px-1 pt-2 border-t border-gray-700">
-                        <button onClick={() => setGanttProbFilter([])} className="text-[10px] text-gray-400 hover:text-white transition">Temizle</button>
-                        <button onClick={() => setGanttProbFilter(ganttProbGroups.map(g=>g.id))} className="text-[10px] text-cyan-500 hover:text-cyan-400 transition">Tümü</button>
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setShowGanttFilter(false)} />
+                      <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-48 max-w-[calc(100vw-2rem)] bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 p-2 overflow-hidden flex flex-col gap-1">
+                        <div className="text-[10px] text-gray-500 font-bold uppercase px-2 py-1 mb-1 border-b border-gray-700">İhtimal Grupları</div>
+                        {ganttProbGroups.map(group => (
+                          <label key={group.id} className="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-700/50 rounded cursor-pointer text-sm text-gray-300">
+                            <input 
+                              type="checkbox" 
+                              className="w-3.5 h-3.5 bg-gray-900 border-gray-600 rounded text-cyan-500 focus:ring-cyan-500/20"
+                              checked={ganttProbFilter.includes(group.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setGanttProbFilter([...ganttProbFilter, group.id]);
+                                } else {
+                                  setGanttProbFilter(ganttProbFilter.filter(id => id !== group.id));
+                                }
+                              }}
+                            />
+                            {group.label}
+                          </label>
+                        ))}
+                        <div className="flex justify-between items-center mt-2 px-1 pt-2 border-t border-gray-700">
+                          <button onClick={() => setGanttProbFilter([])} className="text-[10px] text-gray-400 hover:text-white transition">Temizle</button>
+                          <button onClick={() => setGanttProbFilter(ganttProbGroups.map(g=>g.id))} className="text-[10px] text-cyan-500 hover:text-cyan-400 transition">Tümü</button>
+                        </div>
                       </div>
-                    </div>
+                    </>
                   )}
                 </div>
 
@@ -822,7 +840,7 @@ export default function OpportunitiesList() {
                   <button onClick={() => setGanttZoom(z => Math.max(0.1, z - 0.1))} className="px-2 py-1 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition" title="Uzaklaştır">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" /></svg>
                   </button>
-                  <div className="text-[11px] font-bold text-cyan-400 px-2 min-w-[50px] text-center">%{(ganttZoom * 100).toFixed(0)}</div>
+                  <div className="text-[11px] font-bold text-cyan-400 px-2 min-w-[50px] text-center tabular-nums">%{(ganttZoom * 100).toFixed(0)}</div>
                   <button onClick={() => setGanttZoom(z => Math.min(4, z + 0.1))} className="px-2 py-1 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition" title="Yakınlaştır">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                   </button>
@@ -841,7 +859,8 @@ export default function OpportunitiesList() {
             </div>
             
             {getDashboardStats.projectTimeline && getDashboardStats.projectTimeline.length > 0 ? (
-              <div className={`mt-8 flex flex-col ${ganttFullscreen ? 'flex-1 min-h-0' : ''}`} style={{ minWidth: `${getDashboardStats.timelineMinWidth}px` }}>
+              <div className={`overflow-x-auto custom-scrollbar ${ganttFullscreen ? 'flex-1 min-h-0 flex flex-col' : ''}`}>
+                <div className={`pt-4 flex flex-col ${ganttFullscreen ? 'flex-1 min-h-0' : ''}`} style={{ minWidth: `${getDashboardStats.timelineMinWidth}px` }}>
                 {/* Months Header */}
                 <div className="relative h-6 w-full">
                   {getDashboardStats.timelineMonths.map((m, i) => (
@@ -920,6 +939,7 @@ export default function OpportunitiesList() {
                   </div>
                 </div>
               </div>
+              </div>
             ) : (
               <div className="h-32 flex items-center justify-center text-gray-600 text-sm">Zaman çizelgesi için tarih verisi bulunamadı. Lütfen projelere başvuru veya bitiş tarihi ekleyin.</div>
             )}
@@ -939,7 +959,7 @@ export default function OpportunitiesList() {
               className="w-full bg-gray-800/50 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:ring-1 focus:border-transparent focus:ring-cyan-500 shadow-inner"
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-wrap gap-3 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-wrap items-stretch gap-3 w-full">
             <MultiSelectFilter 
               placeholder="Tüm İhtimaller"
               value={filterProb}
@@ -973,7 +993,7 @@ export default function OpportunitiesList() {
               options={institutionOptions.map(o => ({ value: o.value, label: o.label }))}
             />
 
-            <div className="ml-auto flex w-full md:w-auto">
+            <div className="flex w-full xl:w-auto xl:ml-auto">
               <SingleSelectFilter 
                 placeholder="Sıralama"
                 value={sortBy}
@@ -1004,24 +1024,27 @@ export default function OpportunitiesList() {
           <p className="text-gray-400 mb-4">Arama kriterlerine uygun ihtimal bulunamadı.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAndSortedOpps.map(opp => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filteredAndSortedOpps.map(opp => {
+            const remainingAmt = calculateRemaining(opp);
+            const totalAmt = Number(opp.total_income) || 0;
+            return (
             <Link
               key={opp.id}
               to={`/admin/opportunities/${opp.id}`}
-              className="bg-gray-900 border border-gray-800 hover:border-cyan-500/50 rounded-xl p-6 transition-all group block relative overflow-hidden"
+              className="min-w-0 flex flex-col bg-gray-900 border border-gray-800 hover:border-cyan-500/50 rounded-xl p-5 sm:p-6 transition-all group relative overflow-hidden"
             >
               {/* Probability Indicator Line */}
               <div className={`absolute top-0 left-0 w-full h-1 ${getProbabilityColor(opp.probability_rating)}`} />
               
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
+              <div className="flex justify-between items-start gap-2 mb-4">
+                <div className="min-w-0 flex-1 flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {(() => {
                       const activeInst = institutionOptions.find(i => i.value === opp.institution);
                       if (activeInst) {
                         return (
-                          <div className="flex items-center justify-center bg-white border border-gray-200 rounded-lg p-1.5 w-10 h-10 shadow-sm" title={activeInst.label}>
+                          <div className="shrink-0 flex items-center justify-center bg-white border border-gray-200 rounded-lg p-1.5 w-10 h-10 shadow-sm" title={activeInst.label}>
                             {activeInst.logo ? (
                               <img src={activeInst.logo} alt={activeInst.label} className="w-full h-full object-contain" />
                             ) : (
@@ -1031,52 +1054,52 @@ export default function OpportunitiesList() {
                         );
                       }
                       return null;
-	                    })()}
-	                    {getStatusBadge(opp.status)}
-	                    {parseInt(opp.probability_rating) === 10 && (
-	                      <span className="bg-green-500/15 text-green-300 border border-green-500/30 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap">
-	                        Kesin oldu!
-	                      </span>
-	                    )}
-	                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">
+                    })()}
+                    {getStatusBadge(opp.status)}
+                    {parseInt(opp.probability_rating) === 10 && (
+                      <span className="bg-green-500/15 text-green-300 border border-green-500/30 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap">
+                        Kesin oldu!
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-2 break-words">
                     {opp.name}
                   </h3>
                 </div>
                 {opp.active_todos > 0 && (
-                  <span className="flex-shrink-0 bg-gray-800 text-cyan-400 text-xs font-bold px-2 py-1 rounded-md border border-gray-700 whitespace-nowrap ml-2">
+                  <span className="flex-shrink-0 bg-gray-800 text-cyan-400 text-xs font-bold px-2 py-1 rounded-md border border-gray-700 whitespace-nowrap">
                     {opp.active_todos} Görev
                   </span>
                 )}
               </div>
               
-              <p className="text-sm text-gray-400 line-clamp-2 mb-4 h-10">
+              <p className="text-sm text-gray-400 line-clamp-2 mb-4 min-h-[2.5rem] break-words">
                 {opp.description || 'Açıklama yok...'}
               </p>
 
               {(opp.application_date || opp.expected_end_date) && (
-                <div className="flex items-center gap-4 mb-4 pb-4 border-b border-gray-800/50">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-4 pb-4 border-b border-gray-800/50">
                   {opp.application_date && (
-                    <div className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                      <span className="text-xs text-gray-400">{new Date(opp.application_date).toLocaleDateString('tr-TR')}</span>
+                    <div className="flex items-center gap-1.5">
+                      <svg className="w-4 h-4 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                      <span className="text-xs text-gray-400 tabular-nums">{new Date(opp.application_date).toLocaleDateString('tr-TR')}</span>
                     </div>
                   )}
                   {opp.expected_end_date && (
-                    <div className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-cyan-600/70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                      <span className="text-xs text-cyan-500/70">{new Date(opp.expected_end_date).toLocaleDateString('tr-TR')}</span>
+                    <div className="flex items-center gap-1.5">
+                      <svg className="w-4 h-4 shrink-0 text-cyan-600/70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      <span className="text-xs text-cyan-500/70 tabular-nums">{new Date(opp.expected_end_date).toLocaleDateString('tr-TR')}</span>
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="space-y-3">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">Olma Olasılığı</span>
+              <div className="mt-auto space-y-3">
+                <div className="flex justify-between items-center gap-2 text-sm">
+                  <span className="text-gray-500 shrink-0">Olma Olasılığı</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-white font-medium">{opp.probability_rating}/10</span>
-                    <div className="w-16 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <span className="text-white font-medium tabular-nums">{opp.probability_rating}/10</span>
+                    <div className="w-16 h-2 bg-gray-800 rounded-full overflow-hidden shrink-0">
                       <div 
                         className={`h-full ${getProbabilityColor(opp.probability_rating)}`} 
                         style={{ width: `${opp.probability_rating * 10}%` }}
@@ -1085,11 +1108,11 @@ export default function OpportunitiesList() {
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-500">Odak Seviyesi</span>
+                <div className="flex justify-between items-center gap-2 text-sm">
+                  <span className="text-gray-500 shrink-0">Odak Seviyesi</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-white font-medium">{opp.focus_rating}/10</span>
-                    <div className="w-16 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <span className="text-white font-medium tabular-nums">{opp.focus_rating}/10</span>
+                    <div className="w-16 h-2 bg-gray-800 rounded-full overflow-hidden shrink-0">
                       <div 
                         className="h-full bg-cyan-500" 
                         style={{ width: `${opp.focus_rating * 10}%` }}
@@ -1098,18 +1121,23 @@ export default function OpportunitiesList() {
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center text-sm pt-3 border-t border-gray-800">
-                  <span className="text-gray-500">Olası Kazanç</span>
-                  <span className="text-white font-bold">{formatMoney(opp.total_income, opp.currency)}</span>
+                <div className="flex items-baseline justify-between gap-3 text-sm pt-3 border-t border-gray-800">
+                  <span className="text-gray-500 shrink-0">Olası Kazanç</span>
+                  <span className="text-white font-bold tabular-nums truncate min-w-0 text-right" title={formatMoney(totalAmt, opp.currency)}>
+                    {Math.abs(totalAmt) >= 10_000_000 ? formatMoneyCompact(totalAmt, opp.currency) : formatMoney(totalAmt, opp.currency)}
+                  </span>
                 </div>
                 
-                <div className="flex justify-between items-center text-sm pt-2">
-                  <span className="text-gray-500">Kalan Ödeme</span>
-                  <span className="text-cyan-400 font-bold text-lg">{formatMoney(calculateRemaining(opp), opp.currency)}</span>
+                <div className="flex items-baseline justify-between gap-3 text-sm pt-1.5">
+                  <span className="text-gray-500 shrink-0">Kalan Ödeme</span>
+                  <span className="text-cyan-400 font-bold text-base sm:text-lg tabular-nums truncate min-w-0 text-right" title={formatMoney(remainingAmt, opp.currency)}>
+                    {Math.abs(remainingAmt) >= 10_000_000 ? formatMoneyCompact(remainingAmt, opp.currency) : formatMoney(remainingAmt, opp.currency)}
+                  </span>
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -1138,27 +1166,27 @@ export default function OpportunitiesList() {
               {selectedMonthDetails.details && selectedMonthDetails.details.length > 0 ? (
                 <div className="space-y-4">
                   {selectedMonthDetails.details.map((d, idx) => (
-                    <div key={idx} className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4">
-                      <h4 className="text-white font-bold mb-2">{d.oppName}</h4>
-                      <div className="grid grid-cols-2 gap-4 text-sm mb-2">
-                        <div>
+                    <div key={idx} className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 min-w-0">
+                      <h4 className="text-white font-bold mb-2 break-words">{d.oppName}</h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm mb-2">
+                        <div className="min-w-0">
                           <span className="text-gray-500 block text-xs mb-0.5">Tutar</span>
-                          <span className="text-gray-200 font-medium">{formatMoney(d.originalAmount, d.currency)}</span>
+                          <span className="text-gray-200 font-medium tabular-nums break-words">{formatMoney(d.originalAmount, d.currency)}</span>
                           {d.currency !== getDashboardStats.baseCurr && (
-                            <span className="text-gray-500 text-xs ml-1">
+                            <span className="text-gray-500 text-xs ml-1 tabular-nums break-words">
                               ({formatMoney(d.amountInTry, getDashboardStats.baseCurr)})
                             </span>
                           )}
                         </div>
                         <div>
                           <span className="text-gray-500 block text-xs mb-0.5">Tarih</span>
-                          <span className="text-gray-200">{new Date(d.date).toLocaleDateString('tr-TR')}</span>
+                          <span className="text-gray-200 tabular-nums">{new Date(d.date).toLocaleDateString('tr-TR')}</span>
                         </div>
                       </div>
                       {d.notes && (
                         <div className="text-sm mt-3 pt-3 border-t border-gray-700/50">
                           <span className="text-gray-500 block text-xs mb-0.5">Not</span>
-                          <p className="text-gray-300">{d.notes}</p>
+                          <p className="text-gray-300 break-words">{d.notes}</p>
                         </div>
                       )}
                     </div>
@@ -1200,16 +1228,16 @@ export default function OpportunitiesList() {
                     <Link
                       key={item.id}
                       to={`/admin/opportunities/${item.id}`}
-                      className="flex items-center justify-between p-4 bg-gray-800/50 hover:bg-gray-800 rounded-xl border border-gray-700/50 hover:border-cyan-500/50 transition-all group"
+                      className="flex items-center justify-between gap-3 p-4 bg-gray-800/50 hover:bg-gray-800 rounded-xl border border-gray-700/50 hover:border-cyan-500/50 transition-all group"
                       onClick={() => setShowActiveTasksModal(false)}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-sm">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="shrink-0 w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-sm">
                           {index + 1}
                         </div>
-                        <span className="font-medium text-gray-200 group-hover:text-cyan-400 transition-colors">{item.name}</span>
+                        <span className="font-medium text-gray-200 group-hover:text-cyan-400 transition-colors break-words min-w-0">{item.name}</span>
                       </div>
-                      <span className="bg-gray-900 px-3 py-1 rounded-lg text-sm font-bold text-white border border-gray-700 shadow-inner whitespace-nowrap">
+                      <span className="shrink-0 bg-gray-900 px-3 py-1 rounded-lg text-sm font-bold text-white border border-gray-700 shadow-inner whitespace-nowrap">
                         {item.count} Görev
                       </span>
                     </Link>
